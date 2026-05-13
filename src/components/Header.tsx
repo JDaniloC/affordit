@@ -16,6 +16,8 @@ export interface AlertasHeader {
   statusSobra: 'ok' | 'atencao' | 'critico'
   nivelScore: NivelSaude
   reservaAlvo: number
+  scoreRegrediu: boolean
+  scoreAnterior: number | null
 }
 
 interface Props {
@@ -143,12 +145,26 @@ export default function Header({ routeAtual, onNavigate, perfil, alertas, mostra
         </button>
         <button
           type="button"
-          className={`app-shell-chip chip-score ${classChipScore}`}
+          className={`app-shell-chip chip-score ${classChipScore}${alertas.scoreRegrediu ? ' chip-score-regrediu' : ''}`}
           onClick={() => onNavigate('perfil')}
-          title={`Score de saúde financeira (${alertas.nivelScore})`}
+          title={
+            alertas.scoreRegrediu && alertas.scoreAnterior !== null
+              ? `Score caiu de ${Math.round(alertas.scoreAnterior)} para ${Math.round(perfil.scorePontuacao)} desde a última sessão`
+              : `Score de saúde financeira (${alertas.nivelScore})`
+          }
+          aria-label={
+            alertas.scoreRegrediu && alertas.scoreAnterior !== null
+              ? `Score regrediu de ${Math.round(alertas.scoreAnterior)} para ${Math.round(perfil.scorePontuacao)}`
+              : undefined
+          }
         >
           <span className="chip-label">Score</span>
-          <strong>{Math.round(perfil.scorePontuacao)}</strong>
+          <strong>
+            {Math.round(perfil.scorePontuacao)}
+            {alertas.scoreRegrediu && (
+              <span className="chip-score-arrow" aria-hidden="true">▼</span>
+            )}
+          </strong>
         </button>
       </div>
     </header>

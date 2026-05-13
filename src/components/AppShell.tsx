@@ -11,11 +11,13 @@ import { ScoreSaudeResult, calcStatusReserva, calcLazerPct } from '../logic/inde
 import { somaGastos } from '../utils/gastos'
 import { encodeShareUrl } from '../state/share'
 import { diasDesde, formatDiasDesde, isStale } from '../utils/staleness'
+import { houveRegressao } from '../utils/regressao'
 
 interface Props {
   state: AppState
   cenario: Cenario | null
   lastUpdatedAtBoot: number | null
+  lastScoreAtBoot: number | null
   setPerfil: (patch: Partial<AppState['perfil']>) => void
   setCenario: (patch: Partial<Cenario>) => void
   setMetas: (next: Meta[]) => void
@@ -105,13 +107,16 @@ export default function AppShell(props: Props) {
     const lazerPct = calcLazerPct(p.renda, totalGastos, p.envelopes)
     const statusSobra: 'ok' | 'atencao' | 'critico' =
       lazerPct >= 20 ? 'ok' : lazerPct >= 10 ? 'atencao' : 'critico'
+    const regrediu = houveRegressao(props.lastScoreAtBoot, props.scoreSaude.pontuacao)
     return {
       statusReserva: calcStatusReserva(p.patrimonio, reservaAlvo),
       statusSobra,
       nivelScore: props.scoreSaude.nivel,
       reservaAlvo,
+      scoreRegrediu: regrediu,
+      scoreAnterior: regrediu ? props.lastScoreAtBoot : null,
     }
-  }, [props.state.perfil, props.scoreSaude.nivel])
+  }, [props.state.perfil, props.scoreSaude.nivel, props.scoreSaude.pontuacao, props.lastScoreAtBoot])
 
   return (
     <div id="app" className="app-shell">

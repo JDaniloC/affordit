@@ -4,6 +4,7 @@ import { migrarV1ParaV2 } from '../logic/migration'
 const KEY_V1 = 'affordit_state'
 const KEY_V2 = 'affordit_state_v2'
 const KEY_LAST_UPDATED = 'affordit_last_updated'
+const KEY_LAST_SCORE = 'affordit_last_score'
 
 export function loadLastUpdated(): number | null {
   try {
@@ -13,6 +14,25 @@ export function loadLastUpdated(): number | null {
     return Number.isFinite(n) && n > 0 ? n : null
   } catch {
     return null
+  }
+}
+
+export function loadLastScore(): number | null {
+  try {
+    const raw = localStorage.getItem(KEY_LAST_SCORE)
+    if (!raw) return null
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? n : null
+  } catch {
+    return null
+  }
+}
+
+export function saveLastScore(score: number): void {
+  try {
+    localStorage.setItem(KEY_LAST_SCORE, score.toString())
+  } catch {
+    // localStorage cheio ou indisponível — silencioso
   }
 }
 

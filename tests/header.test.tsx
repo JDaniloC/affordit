@@ -18,6 +18,8 @@ const propsBase = (over: Partial<HeaderProps> = {}): HeaderProps => ({
     statusSobra: 'ok',
     nivelScore: 'boa',
     reservaAlvo: 18_000,
+    scoreRegrediu: false,
+    scoreAnterior: null,
   } as AlertasHeader,
   ...over,
 })
@@ -39,6 +41,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'ok',
             nivelScore: 'boa',
             reservaAlvo: 18_000,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
           perfil: {
             renda: 5_000,
@@ -64,6 +68,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'ok',
             nivelScore: 'boa',
             reservaAlvo: 18_000,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
         })}
       />,
@@ -83,6 +89,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'critico',
             nivelScore: 'atencao',
             reservaAlvo: 0,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
         })}
       />,
@@ -101,6 +109,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'ok',
             nivelScore: 'atencao',
             reservaAlvo: 0,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
         })}
       />,
@@ -118,6 +128,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'ok',
             nivelScore: 'regular',
             reservaAlvo: 0,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
         })}
       />,
@@ -134,6 +146,8 @@ describe('Header — alertas visuais nos chips', () => {
             statusSobra: 'critico',
             nivelScore: 'atencao',
             reservaAlvo: 30_000,
+            scoreRegrediu: false,
+            scoreAnterior: null,
           },
         })}
       />,
@@ -148,5 +162,63 @@ describe('Header — alertas visuais nos chips', () => {
     expect(screen.getByText('Patrim.')).toBeInTheDocument()
     expect(screen.getByText('Sobra')).toBeInTheDocument()
     expect(screen.getByText('Score')).toBeInTheDocument()
+  })
+
+  describe('regressão de score', () => {
+    it('sem regressão: chip score não mostra seta nem classe regrediu', () => {
+      const { container } = render(<Header {...propsBase()} />)
+      expect(container.querySelector('.chip-score-arrow')).toBeNull()
+      expect(container.querySelector('.chip-score-regrediu')).toBeNull()
+    })
+
+    it('com regressão: chip score mostra seta ▼ e classe', () => {
+      const { container } = render(
+        <Header
+          {...propsBase({
+            perfil: {
+              renda: 5_000,
+              patrimonio: 30_000,
+              sobraLazerMensal: 1_000,
+              scorePontuacao: 50,
+            },
+            alertas: {
+              statusReserva: 'seguranca',
+              statusSobra: 'ok',
+              nivelScore: 'regular',
+              reservaAlvo: 0,
+              scoreRegrediu: true,
+              scoreAnterior: 75,
+            },
+          })}
+        />,
+      )
+      expect(container.querySelector('.chip-score-arrow')?.textContent).toBe('▼')
+      expect(container.querySelector('.chip-score-regrediu')).toBeTruthy()
+    })
+
+    it('com regressão: tooltip cita score anterior e atual', () => {
+      const { container } = render(
+        <Header
+          {...propsBase({
+            perfil: {
+              renda: 5_000,
+              patrimonio: 30_000,
+              sobraLazerMensal: 1_000,
+              scorePontuacao: 50,
+            },
+            alertas: {
+              statusReserva: 'seguranca',
+              statusSobra: 'ok',
+              nivelScore: 'regular',
+              reservaAlvo: 0,
+              scoreRegrediu: true,
+              scoreAnterior: 75,
+            },
+          })}
+        />,
+      )
+      const scoreChip = container.querySelector('.chip-score-regrediu')
+      expect(scoreChip?.getAttribute('title')).toMatch(/caiu de 75 para 50/i)
+    })
   })
 })

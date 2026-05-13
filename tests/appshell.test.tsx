@@ -31,6 +31,7 @@ const propsCommon = {
   state: stateBase,
   cenario: cenarioBase as typeof cenarioBase | null,
   lastUpdatedAtBoot: null as number | null,
+  lastScoreAtBoot: null as number | null,
   setPerfil: () => {},
   setCenario: () => {},
   setMetas: () => {},

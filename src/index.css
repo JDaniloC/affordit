@@ -3272,6 +3272,14 @@ footer {
 .app-shell-chip.chip-score-atencao { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); }
 .app-shell-chip.chip-score-atencao:hover { background: rgba(239, 68, 68, 0.22); }
 
+/* Indicador de regressão no chip Score — pequena seta ao lado do número */
+.chip-score-arrow {
+  margin-left: 4px;
+  font-size: 9px;
+  color: #ef4444;
+  vertical-align: middle;
+}
+
 /* Alertas de reserva e sobra — borda + tint sutil quando em zona ruim */
 .app-shell-chip.chip-alerta-atencao { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.06); }
 .app-shell-chip.chip-alerta-atencao:hover { background: rgba(245, 158, 11, 0.12); }

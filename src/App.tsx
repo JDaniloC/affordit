@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 
 import { AppState, Cenario, Envelope, Meta } from './types'
-import { loadAppState, saveAppState, loadLastUpdated } from './state/storage'
+import { loadAppState, saveAppState, loadLastUpdated, loadLastScore, saveLastScore } from './state/storage'
 import { tryDecodeShareFromUrl, clearShareParamFromUrl } from './state/share'
 import { calcLazerPct, calcScoreSaude } from './logic/index'
 import { somaCompromissos } from './utils/compromissos'
@@ -56,6 +56,7 @@ export default function App() {
   // Snapshot da última atualização no boot — congelado por sessão.
   // Saves subsequentes bumpam o valor persistido mas não este state.
   const [lastUpdatedAtBoot] = useState<number | null>(() => loadLastUpdated())
+  const [lastScoreAtBoot] = useState<number | null>(() => loadLastScore())
 
   const cenario = useMemo<Cenario | null>(() => {
     if (state.cenarios.length === 0) return null
@@ -173,6 +174,10 @@ export default function App() {
     [renda, totalGastos, patrimonio, reservaMeses, totalCompromissos, envelopes],
   )
 
+  useEffect(() => {
+    saveLastScore(scoreSaude.pontuacao)
+  }, [scoreSaude.pontuacao])
+
   // "Refazer setup" zera renda do perfil e leva o usuário para /inicio.
   // O wizard de 4 passos foi removido; agora a tela única faz onboarding.
   function refazerSetup() {
@@ -185,6 +190,7 @@ export default function App() {
       state={state}
       cenario={cenario}
       lastUpdatedAtBoot={lastUpdatedAtBoot}
+      lastScoreAtBoot={lastScoreAtBoot}
       setPerfil={setPerfil}
       setCenario={setCenario}
       setMetas={setMetas}
