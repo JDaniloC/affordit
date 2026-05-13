@@ -3,6 +3,18 @@ import { migrarV1ParaV2 } from '../logic/migration'
 
 const KEY_V1 = 'affordit_state'
 const KEY_V2 = 'affordit_state_v2'
+const KEY_LAST_UPDATED = 'affordit_last_updated'
+
+export function loadLastUpdated(): number | null {
+  try {
+    const raw = localStorage.getItem(KEY_LAST_UPDATED)
+    if (!raw) return null
+    const n = Number(raw)
+    return Number.isFinite(n) && n > 0 ? n : null
+  } catch {
+    return null
+  }
+}
 
 export function loadAppState(): AppState {
   // 1. Tentar v2 direto
@@ -33,6 +45,7 @@ export function loadAppState(): AppState {
 export function saveAppState(state: AppState): void {
   try {
     localStorage.setItem(KEY_V2, JSON.stringify(state))
+    localStorage.setItem(KEY_LAST_UPDATED, Date.now().toString())
     if (localStorage.getItem(KEY_V1)) {
       localStorage.removeItem(KEY_V1)
     }

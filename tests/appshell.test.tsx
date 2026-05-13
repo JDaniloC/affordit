@@ -30,6 +30,7 @@ const stateBase: AppState = {
 const propsCommon = {
   state: stateBase,
   cenario: cenarioBase as typeof cenarioBase | null,
+  lastUpdatedAtBoot: null as number | null,
   setPerfil: () => {},
   setCenario: () => {},
   setMetas: () => {},
@@ -56,6 +57,7 @@ const propsCommon = {
 describe('AppShell', () => {
   beforeEach(() => {
     window.location.hash = ''
+    try { sessionStorage.removeItem('affordit_staleness_dismissed') } catch {}
   })
 
   it('renderiza Início quando hash está vazio', () => {
@@ -82,5 +84,50 @@ describe('AppShell', () => {
     const tab = screen.getByRole('button', { name: 'Comparar' })
     fireEvent.click(tab)
     expect(window.location.hash).toBe('#/comparar')
+  })
+
+  describe('banner de staleness', () => {
+    const DIA = 1000 * 60 * 60 * 24
+
+    it('não aparece quando lastUpdatedAtBoot é null (primeira sessão)', () => {
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={null} />)
+      expect(screen.queryByText(/Seus dados foram atualizados/i)).toBeNull()
+    })
+
+    it('não aparece quando dados são recentes (<30 dias)', () => {
+      const recente = Date.now() - 5 * DIA
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={recente} />)
+      expect(screen.queryByText(/Seus dados foram atualizados/i)).toBeNull()
+    })
+
+    it('aparece quando dados são stale (>=30 dias)', () => {
+      const stale = Date.now() - 60 * DIA
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={stale} />)
+      expect(screen.getByText(/Seus dados foram atualizados/i)).toBeTruthy()
+      expect(screen.getByText(/há 2 meses/i)).toBeTruthy()
+    })
+
+    it('dispensar oculta o banner e persiste em sessionStorage', () => {
+      const stale = Date.now() - 60 * DIA
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={stale} />)
+      fireEvent.click(screen.getByLabelText(/dispensar lembrete/i))
+      expect(screen.queryByText(/Seus dados foram atualizados/i)).toBeNull()
+      expect(sessionStorage.getItem('affordit_staleness_dismissed')).toBe('1')
+    })
+
+    it('banner respeita sessionStorage no mount', () => {
+      sessionStorage.setItem('affordit_staleness_dismissed', '1')
+      const stale = Date.now() - 60 * DIA
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={stale} />)
+      expect(screen.queryByText(/Seus dados foram atualizados/i)).toBeNull()
+    })
+
+    it('CTA "Revisar perfil" navega para /perfil e dispensa banner', () => {
+      const stale = Date.now() - 60 * DIA
+      render(<AppShell {...propsCommon} lastUpdatedAtBoot={stale} />)
+      fireEvent.click(screen.getByRole('button', { name: /revisar perfil/i }))
+      expect(window.location.hash).toBe('#/perfil')
+      expect(sessionStorage.getItem('affordit_staleness_dismissed')).toBe('1')
+    })
   })
 })

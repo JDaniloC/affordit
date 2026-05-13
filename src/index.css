@@ -3351,6 +3351,48 @@ footer {
   color: var(--text);
 }
 
+.banner-staleness {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(245, 158, 11, 0.08);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.banner-staleness-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.banner-staleness-cta {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.banner-staleness-cta:hover { background: rgba(245, 158, 11, 0.28); }
+
+.banner-staleness-fechar {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0 6px;
+  line-height: 1;
+}
+.banner-staleness-fechar:hover { color: var(--text); }
+
 .footer-actions {
   margin-top: 10px;
   display: flex;

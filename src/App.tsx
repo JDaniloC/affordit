@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 
 import { AppState, Cenario, Envelope, Meta } from './types'
-import { loadAppState, saveAppState } from './state/storage'
+import { loadAppState, saveAppState, loadLastUpdated } from './state/storage'
 import { tryDecodeShareFromUrl, clearShareParamFromUrl } from './state/share'
 import { calcLazerPct, calcScoreSaude } from './logic/index'
 import { somaCompromissos } from './utils/compromissos'
@@ -53,6 +53,9 @@ export default function App() {
   const [vindoDeCompartilhamento, setVindoDeCompartilhamento] = useState<boolean>(
     bootInicial.fromShare,
   )
+  // Snapshot da última atualização no boot — congelado por sessão.
+  // Saves subsequentes bumpam o valor persistido mas não este state.
+  const [lastUpdatedAtBoot] = useState<number | null>(() => loadLastUpdated())
 
   const cenario = useMemo<Cenario | null>(() => {
     if (state.cenarios.length === 0) return null
@@ -181,6 +184,7 @@ export default function App() {
     <AppShell
       state={state}
       cenario={cenario}
+      lastUpdatedAtBoot={lastUpdatedAtBoot}
       setPerfil={setPerfil}
       setCenario={setCenario}
       setMetas={setMetas}

@@ -10,10 +10,12 @@ import MetasPage from '../pages/MetasPage'
 import { ScoreSaudeResult, calcStatusReserva, calcLazerPct } from '../logic/index'
 import { somaGastos } from '../utils/gastos'
 import { encodeShareUrl } from '../state/share'
+import { diasDesde, formatDiasDesde, isStale } from '../utils/staleness'
 
 interface Props {
   state: AppState
   cenario: Cenario | null
+  lastUpdatedAtBoot: number | null
   setPerfil: (patch: Partial<AppState['perfil']>) => void
   setCenario: (patch: Partial<Cenario>) => void
   setMetas: (next: Meta[]) => void
@@ -33,12 +35,35 @@ interface Props {
   onDispensarBannerCompartilhamento: () => void
 }
 
+const SS_KEY_STALENESS_DISMISSED = 'affordit_staleness_dismissed'
+
 export default function AppShell(props: Props) {
   const { route, navigate } = useHashRoute()
   const [sidebarAberta, setSidebarAberta] = useState(false)
   const [statusCompartilhar, setStatusCompartilhar] = useState<
     'idle' | 'copiado' | 'erro'
   >('idle')
+  const [bannerStaleDismissed, setBannerStaleDismissed] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(SS_KEY_STALENESS_DISMISSED) === '1'
+    } catch {
+      return false
+    }
+  })
+
+  function dispensarBannerStaleness() {
+    setBannerStaleDismissed(true)
+    try {
+      sessionStorage.setItem(SS_KEY_STALENESS_DISMISSED, '1')
+    } catch {
+      // sessionStorage indisponível — silencioso
+    }
+  }
+
+  const mostrarBannerStaleness =
+    !bannerStaleDismissed && isStale(props.lastUpdatedAtBoot)
+  const diasStale =
+    props.lastUpdatedAtBoot !== null ? diasDesde(props.lastUpdatedAtBoot) : 0
 
   async function compartilhar() {
     const url = encodeShareUrl(props.state)
@@ -103,6 +128,35 @@ export default function AppShell(props: Props) {
         mostrarHamburger={route.path === 'cenarios'}
         onToggleSidebar={() => setSidebarAberta(v => !v)}
       />
+
+      {mostrarBannerStaleness && (
+        <div className="banner-staleness" role="status">
+          <span>
+            🕓 Seus dados foram atualizados {formatDiasDesde(diasStale)}. Quer revisar
+            renda, gastos e patrimônio?
+          </span>
+          <div className="banner-staleness-acoes">
+            <button
+              type="button"
+              className="banner-staleness-cta"
+              onClick={() => {
+                dispensarBannerStaleness()
+                navigate('perfil')
+              }}
+            >
+              Revisar perfil
+            </button>
+            <button
+              type="button"
+              className="banner-staleness-fechar"
+              onClick={dispensarBannerStaleness}
+              aria-label="Dispensar lembrete"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
 
       {props.vindoDeCompartilhamento && (
         <div className="banner-compartilhamento" role="status">
