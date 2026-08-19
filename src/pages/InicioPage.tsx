@@ -213,6 +213,32 @@ export default function InicioPage({
               </p>
 
               <div className="field">
+                <label>É um veículo ou imóvel?</label>
+                <div className="subtipo-passivo-grid">
+                  {(
+                    [
+                      { value: 'veiculo', label: 'Veículo' },
+                      { value: 'imovel', label: 'Imóvel' },
+                      { value: 'outro', label: 'Outro' },
+                    ] as Array<{ value: 'veiculo' | 'imovel' | 'outro'; label: string }>
+                  ).map(s => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      className={`subtipo-passivo-btn${cenario.subtipoPassivo === s.value ? ' subtipo-passivo-btn--active' : ''}`}
+                      onClick={() => onCenarioChange({ subtipoPassivo: s.value })}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="hint" style={{ marginTop: 6 }}>
+                  Veículo e imóvel têm tetos específicos de banco (parcela do veículo abaixo de
+                  20% da renda; parcela do imóvel abaixo de 35% e novo custo fixo abaixo de 50%).
+                </p>
+              </div>
+
+              <div className="field">
                 <label htmlFor="inicio-manutencao">Custos mensais do bem</label>
                 <div className="input-group">
                   <span className="unit prefix">R$</span>
@@ -325,6 +351,9 @@ export default function InicioPage({
           taxaJuros={cenario.taxaJuros}
           custoFinanciamento={r.custoFinanciamento}
           passivoResult={r.passivoResult}
+          subtipoPassivo={r.subtipoPassivo}
+          subtipoPassivoAprovado={r.subtipoPassivoAprovado}
+          subtipoPassivoPct={r.subtipoPassivoPct}
           manutencaoMensal={cenario.manutencaoMensal}
           entradaValor={cenario.entradaValor}
           despesaSubstituida={cenario.despesaSubstituida}

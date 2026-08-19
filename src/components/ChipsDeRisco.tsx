@@ -36,6 +36,25 @@ function formatChipRisco(motivo: ChipRisco): ChipFormatado {
       const pct = (motivo.pct * 100).toFixed(0)
       return { texto: `Comprometimento de renda subiria para ${pct}%`, severidade: 'amarelo' }
     }
+    case 'passivo_reprovado':
+      return {
+        texto: 'Não passa nas checagens de entrada, custo mensal ou margem do passivo — veja o detalhamento abaixo',
+        severidade: 'amarelo',
+      }
+    case 'veiculo_acima_teto': {
+      const pct = (motivo.pct * 100).toFixed(0)
+      return {
+        texto: `Parcela do veículo compromete ${pct}% da renda (acima do teto de 20%)`,
+        severidade: 'amarelo',
+      }
+    }
+    case 'imovel_acima_teto': {
+      const pct = (motivo.pct * 100).toFixed(0)
+      return {
+        texto: `Novo custo fixo do imóvel compromete ${pct}% da renda (acima do teto de 50%)`,
+        severidade: 'amarelo',
+      }
+    }
   }
 }
 

@@ -3012,6 +3012,36 @@ footer {
   line-height: 1.5;
 }
 
+.subtipo-passivo-grid {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.subtipo-passivo-btn {
+  flex: 1;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.subtipo-passivo-btn:hover {
+  border-color: var(--border-hover);
+}
+
+.subtipo-passivo-btn--active {
+  border-color: var(--accent);
+  background: rgba(46, 76, 107, 0.12);
+  color: var(--accent);
+}
+
 /* ===================================================================
    P0.2 — JUROS DO FINANCIAMENTO (EstrategiaSection + ResultadoSection)
    =================================================================== */

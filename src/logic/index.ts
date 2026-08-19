@@ -316,6 +316,51 @@ export interface ValidarPassivoAltoValorResult {
   aprovado: boolean
 }
 
+// ===========================================================
+// SUBTIPOS DE PASSIVO — VEÍCULO E IMÓVEL
+// Réguas específicas, mais rígidas que as 3 genéricas acima.
+// Só se aplicam quando o usuário identifica o subtipo do bem.
+// ===========================================================
+
+const TETO_VEICULO_PCT = 0.2
+const TETO_PARCELA_IMOVEL_PCT = 0.35
+const TETO_CUSTO_FIXO_IMOVEL_PCT = 0.5
+
+/** Teto de banco brasileiro para financiamento de veículo: parcela < 20% da renda. */
+function validarVeiculo(parcela: number, renda: number): boolean {
+  return parcela < renda * TETO_VEICULO_PCT
+}
+
+/** Novo custo fixo mensal após a troca: custo de vida atual − despesa substituída (aluguel) + parcela + manutenção/condomínio/IPTU. */
+function calcNovoCustoFixoImovel(
+  custoAtual: number,
+  despesaSubstituida: number,
+  parcela: number,
+  manutencao: number,
+): number {
+  return custoAtual - despesaSubstituida + parcela + manutencao
+}
+
+export interface ValidarImovelParams {
+  parcela: number
+  renda: number
+  novoCustoFixo: number
+  baldeInvestimento: number
+  baldeLazer: number
+}
+
+/**
+ * Teto de banco brasileiro para financiamento imobiliário: parcela < 35% da renda.
+ * Além disso, o novo custo fixo idealmente não passa de 50% da renda — mas se passar,
+ * ainda aprova quando o balde de investimento cobre a diferença e ainda sobra lazer.
+ */
+function validarImovel(p: ValidarImovelParams): boolean {
+  if (p.parcela >= p.renda * TETO_PARCELA_IMOVEL_PCT) return false
+  if (p.novoCustoFixo <= p.renda * TETO_CUSTO_FIXO_IMOVEL_PCT) return true
+  const diferenca = p.novoCustoFixo - p.renda * TETO_CUSTO_FIXO_IMOVEL_PCT
+  return p.baldeInvestimento >= diferenca && p.baldeLazer > 0
+}
+
 // Margem de manobra mínima após o novo custo fixo, em fração da renda.
 // Não há setting de UI para isso — é o piso para "vale a pena assumir o passivo".
 const MARGEM_MIN_PASSIVO_PCT = 0.05
@@ -931,6 +976,9 @@ export type ChipRisco =
   | { tipo: 'reserva_abaixo_alvo' }
   | { tipo: 'atraso_meta'; meses: number }
   | { tipo: 'dti_alto'; pct: number }
+  | { tipo: 'passivo_reprovado' }
+  | { tipo: 'veiculo_acima_teto'; pct: number }
+  | { tipo: 'imovel_acima_teto'; pct: number }
 
 export type TierRisco = 'verde' | 'amarelo' | 'vermelho'
 
@@ -950,6 +998,11 @@ export interface CalcRiscoPatrimonioParams {
   atrasoMetaMeses: number | null
   reservaAlvo: number
   patrimonioPosCompra: number
+  // Passivo de alto valor (só relevante quando tipoCompra === 'passivoAltoValor'):
+  passivoAprovado?: boolean | null
+  subtipoPassivo?: 'veiculo' | 'imovel' | 'outro' | null
+  subtipoPassivoAprovado?: boolean | null
+  subtipoPassivoPct?: number
 }
 
 const _tierOrder: Record<TierRisco, number> = { verde: 0, amarelo: 1, vermelho: 2 }
@@ -1005,6 +1058,19 @@ function calcRiscoPatrimonio(p: CalcRiscoPatrimonioParams): RiscoPatrimonio {
 
   if (p.atrasoMetaMeses !== null && p.atrasoMetaMeses > 6 && p.atrasoMetaMeses <= 12) {
     motivos.push({ tipo: 'atraso_meta', meses: p.atrasoMetaMeses })
+    rebaixar1 = true
+  }
+
+  if (p.passivoAprovado === false) {
+    motivos.push({ tipo: 'passivo_reprovado' })
+    rebaixar1 = true
+  }
+
+  if (p.subtipoPassivoAprovado === false && p.subtipoPassivo && p.subtipoPassivo !== 'outro') {
+    motivos.push({
+      tipo: p.subtipoPassivo === 'veiculo' ? 'veiculo_acima_teto' : 'imovel_acima_teto',
+      pct: p.subtipoPassivoPct ?? 0,
+    })
     rebaixar1 = true
   }
 
@@ -1220,6 +1286,9 @@ export {
   compoeVeredito,
   calcCustoComJuros,
   validarPassivoAltoValor,
+  validarVeiculo,
+  validarImovel,
+  calcNovoCustoFixoImovel,
   calcScoreSaude,
   calcImpactoMetaFinanceira,
   simularLogica,

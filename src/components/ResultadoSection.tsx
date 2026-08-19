@@ -42,6 +42,9 @@ interface Props {
   taxaJuros: number
   custoFinanciamento: CustoFinanciamentoResult | null
   passivoResult: ValidarPassivoAltoValorResult | null
+  subtipoPassivo?: 'veiculo' | 'imovel' | 'outro' | null
+  subtipoPassivoAprovado?: boolean | null
+  subtipoPassivoPct?: number
   manutencaoMensal: number
   entradaValor: number
   despesaSubstituida: number
@@ -71,6 +74,9 @@ export default function ResultadoSection({
   taxaJuros,
   custoFinanciamento,
   passivoResult,
+  subtipoPassivo,
+  subtipoPassivoAprovado,
+  subtipoPassivoPct,
   manutencaoMensal,
   entradaValor,
   despesaSubstituida,
@@ -202,6 +208,9 @@ export default function ResultadoSection({
         manutencaoMensal={manutencaoMensal}
         entradaValor={entradaValor}
         despesaSubstituida={despesaSubstituida}
+        subtipoPassivo={subtipoPassivo ?? undefined}
+        subtipoPassivoAprovado={subtipoPassivoAprovado}
+        subtipoPassivoPct={subtipoPassivoPct}
       />
 
       {parcelasExistentes > 0 && (

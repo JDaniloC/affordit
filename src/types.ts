@@ -67,6 +67,14 @@ export interface Cenario {
    * Default 0 (sem depreciação aplicada).
    */
   taxaDepreciacaoAnual: number
+  /**
+   * Subtipo do passivo de alto valor (só relevante quando tipoCompra === 'passivoAltoValor').
+   * Ativa réguas de banco brasileiro mais específicas que as 3 genéricas
+   * (entrada/DTI/margem): veículo (parcela < 20% da renda) e imóvel
+   * (parcela < 35% da renda e novo custo fixo ≤ 50% da renda). 'outro'
+   * ou omitido mantém só as regras genéricas.
+   */
+  subtipoPassivo?: 'veiculo' | 'imovel' | 'outro'
 }
 
 export interface AppState {

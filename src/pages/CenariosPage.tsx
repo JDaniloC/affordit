@@ -245,6 +245,8 @@ export default function CenariosPage(props: Props) {
             onEntradaValorChange={v => props.onCenarioChange({ entradaValor: v })}
             despesaSubstituida={cenario.despesaSubstituida}
             onDespesaSubstituida={v => props.onCenarioChange({ despesaSubstituida: v })}
+            subtipoPassivo={cenario.subtipoPassivo}
+            onSubtipoPassivoChange={v => props.onCenarioChange({ subtipoPassivo: v })}
             inflacaoAnual={cenario.inflacaoAnual}
             onInflacaoAnualChange={v => props.onCenarioChange({ inflacaoAnual: v })}
             taxaDepreciacaoAnual={cenario.taxaDepreciacaoAnual}
@@ -307,6 +309,9 @@ export default function CenariosPage(props: Props) {
               taxaJuros={cenario.taxaJuros}
               custoFinanciamento={r.custoFinanciamento}
               passivoResult={r.passivoResult}
+              subtipoPassivo={r.subtipoPassivo}
+              subtipoPassivoAprovado={r.subtipoPassivoAprovado}
+              subtipoPassivoPct={r.subtipoPassivoPct}
               manutencaoMensal={cenario.manutencaoMensal}
               entradaValor={cenario.entradaValor}
               despesaSubstituida={cenario.despesaSubstituida}

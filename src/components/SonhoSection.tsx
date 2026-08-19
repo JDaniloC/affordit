@@ -16,11 +16,19 @@ interface Props {
   onEntradaValorChange: (v: number) => void
   despesaSubstituida: number
   onDespesaSubstituida: (v: number) => void
+  subtipoPassivo?: 'veiculo' | 'imovel' | 'outro'
+  onSubtipoPassivoChange?: (v: 'veiculo' | 'imovel' | 'outro') => void
   inflacaoAnual?: number
   onInflacaoAnualChange?: (v: number) => void
   taxaDepreciacaoAnual?: number
   onTaxaDepreciacaoAnualChange?: (v: number) => void
 }
+
+const SUBTIPOS_PASSIVO: { value: 'veiculo' | 'imovel' | 'outro'; label: string }[] = [
+  { value: 'veiculo', label: 'Veículo' },
+  { value: 'imovel', label: 'Imóvel' },
+  { value: 'outro', label: 'Outro' },
+]
 
 const TIPOS: { value: TipoCompra; label: string; icon: string; hint: string }[] = [
   {
@@ -56,6 +64,8 @@ export default function SonhoSection({
   onEntradaValorChange,
   despesaSubstituida,
   onDespesaSubstituida,
+  subtipoPassivo,
+  onSubtipoPassivoChange,
   inflacaoAnual,
   onInflacaoAnualChange,
   taxaDepreciacaoAnual,
@@ -153,6 +163,28 @@ export default function SonhoSection({
           <p className="passivo-intro">
             Passivos de alto valor têm custos mensais além da parcela. Preencha abaixo para uma análise mais realista.
           </p>
+
+          {onSubtipoPassivoChange && (
+            <div className="field">
+              <label>É um veículo ou imóvel?</label>
+              <div className="subtipo-passivo-grid">
+                {SUBTIPOS_PASSIVO.map((s) => (
+                  <button
+                    key={s.value}
+                    type="button"
+                    className={`subtipo-passivo-btn${subtipoPassivo === s.value ? ' subtipo-passivo-btn--active' : ''}`}
+                    onClick={() => onSubtipoPassivoChange(s.value)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <p className="hint" style={{ marginTop: 6 }}>
+                Veículo e imóvel têm tetos específicos de banco (parcela do veículo abaixo de
+                20% da renda; parcela do imóvel abaixo de 35% e novo custo fixo abaixo de 50%).
+              </p>
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor="manutencao-mensal">Custos mensais do bem</label>

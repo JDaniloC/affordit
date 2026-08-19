@@ -182,6 +182,100 @@ describe('calcRiscoPatrimonio — gatilhos de rebaixamento (cap 1 tier)', () => 
   })
 })
 
+describe('calcRiscoPatrimonio — passivo de alto valor reprovado nas checagens genéricas', () => {
+  it('passivoAprovado false rebaixa 1 tier e gera chip passivo_reprovado', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      passivoAprovado: false,
+    })
+    expect(r.tier).toBe('amarelo')
+    expect(r.motivos).toContainEqual({ tipo: 'passivo_reprovado' })
+  })
+
+  it('passivoAprovado true não gera chip nem rebaixa', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      passivoAprovado: true,
+    })
+    expect(r.tier).toBe('verde')
+    expect(r.motivos).toEqual([])
+  })
+
+  it('passivoAprovado null (compra não é passivo) não gera chip', () => {
+    const r = calcRiscoPatrimonio({ ...baseParams, valorCompra: 1_000, passivoAprovado: null })
+    expect(r.motivos).toEqual([])
+  })
+})
+
+describe('calcRiscoPatrimonio — subtipo veículo/imóvel acima do teto', () => {
+  it('veículo acima do teto de 20%: rebaixa 1 tier e gera chip veiculo_acima_teto', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      subtipoPassivo: 'veiculo',
+      subtipoPassivoAprovado: false,
+      subtipoPassivoPct: 0.22,
+    })
+    expect(r.tier).toBe('amarelo')
+    expect(r.motivos).toContainEqual({ tipo: 'veiculo_acima_teto', pct: 0.22 })
+  })
+
+  it('imóvel acima do teto: rebaixa 1 tier e gera chip imovel_acima_teto', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      subtipoPassivo: 'imovel',
+      subtipoPassivoAprovado: false,
+      subtipoPassivoPct: 0.55,
+    })
+    expect(r.tier).toBe('amarelo')
+    expect(r.motivos).toContainEqual({ tipo: 'imovel_acima_teto', pct: 0.55 })
+  })
+
+  it('subtipo aprovado não gera chip', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      subtipoPassivo: 'veiculo',
+      subtipoPassivoAprovado: true,
+      subtipoPassivoPct: 0.15,
+    })
+    expect(r.motivos).toEqual([])
+  })
+
+  it('subtipo "outro" (sem regra específica) não gera chip mesmo com subtipoPassivoAprovado indefinido', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      subtipoPassivo: 'outro',
+    })
+    expect(r.motivos).toEqual([])
+  })
+
+  it('passivo reprovado + subtipo acima do teto ao mesmo tempo: ainda rebaixa só 1 tier (cap), mas os 2 chips aparecem', () => {
+    const r = calcRiscoPatrimonio({
+      ...baseParams,
+      tipoCompra: 'passivoAltoValor',
+      valorCompra: 1_000,
+      passivoAprovado: false,
+      subtipoPassivo: 'veiculo',
+      subtipoPassivoAprovado: false,
+      subtipoPassivoPct: 0.25,
+    })
+    expect(r.tier).toBe('amarelo')
+    expect(r.motivos).toContainEqual({ tipo: 'passivo_reprovado' })
+    expect(r.motivos).toContainEqual({ tipo: 'veiculo_acima_teto', pct: 0.25 })
+  })
+})
+
 describe('compoeVeredito — composição com veredito existente', () => {
   const aprovado: Veredito = { tipo: 'aprovado', titulo: 'Compra Aprovada' }
   const juntar: Veredito = { tipo: 'juntar', titulo: 'Junte mais' }

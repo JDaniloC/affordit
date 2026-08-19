@@ -15,6 +15,9 @@ interface Props {
   manutencaoMensal: number
   entradaValor: number
   despesaSubstituida: number
+  subtipoPassivo?: 'veiculo' | 'imovel' | 'outro'
+  subtipoPassivoAprovado?: boolean | null
+  subtipoPassivoPct?: number
 }
 
 export default function PassivoCard({
@@ -28,8 +31,27 @@ export default function PassivoCard({
   manutencaoMensal,
   entradaValor,
   despesaSubstituida,
+  subtipoPassivo,
+  subtipoPassivoAprovado,
+  subtipoPassivoPct = 0,
 }: Props) {
   if (tipoCompra !== 'passivoAltoValor' || !passivoResult) return null
+
+  const pctFmt = (subtipoPassivoPct * 100).toFixed(0)
+  const subtipoInfo =
+    subtipoPassivo === 'veiculo'
+      ? {
+          label: 'Parcela do veículo ≤ 20% da renda',
+          descOk: `Parcela em ${pctFmt}% da renda — dentro do teto que os bancos costumam aplicar para financiamento de veículo.`,
+          descFalha: `Parcela em ${pctFmt}% da renda — acima do teto de 20% (regra de banco para financiamento de veículo).`,
+        }
+      : subtipoPassivo === 'imovel'
+        ? {
+            label: 'Imóvel dentro dos tetos de 35% (parcela) e 50% (novo custo fixo)',
+            descOk: `Novo custo fixo em ${pctFmt}% da renda — dentro dos tetos que bancos aplicam para financiamento imobiliário.`,
+            descFalha: `Parcela ou novo custo fixo (${pctFmt}% da renda) acima dos tetos de 35%/50% que bancos aplicam para financiamento imobiliário.`,
+          }
+        : null
 
   return (
     <div className="passivo-card">
@@ -62,6 +84,13 @@ export default function PassivoCard({
               : `Com o novo compromisso, sobra menos de 5% da renda (${fmt(renda * 0.05)}/mês). Qualquer imprevisto compromete o orçamento.`
           }
         />
+        {subtipoInfo && subtipoPassivoAprovado !== null && subtipoPassivoAprovado !== undefined && (
+          <RegraItem
+            ok={subtipoPassivoAprovado}
+            label={subtipoInfo.label}
+            desc={subtipoPassivoAprovado ? subtipoInfo.descOk : subtipoInfo.descFalha}
+          />
+        )}
       </div>
       {despesaSubstituida > 0 && (
         <p className="passivo-card-nota">

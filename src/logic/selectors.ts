@@ -7,8 +7,12 @@
 //        ├── validarPassivoAltoValor    (só se tipoCompra === 'passivoAltoValor')
 //        ├── calcImpactoMetaFinanceira  (só se metaValor > 0)
 //        ├── calcScoreSaude
-//        └── calcRiscoPatrimonio        → tier (verde/amarelo/laranja/vermelho)
-//                                           com motivos[]
+//        └── calcRiscoPatrimonio        → tier (verde/amarelo/vermelho)
+//                                           com motivos[] — cada motivo carrega
+//                                           sua própria severidade individual
+//                                           (amarelo/laranja/vermelho, ver
+//                                           ChipRisco/Severidade em ChipsDeRisco.tsx),
+//                                           um enum SEPARADO do tier agregado.
 //        ▼
 //   compoeVeredito(veredito, risco)    → REBAIXA o veredito se o tier exigir.
 //                                          Nunca promove. (Ciclo 0/A/G:
@@ -16,7 +20,9 @@
 //
 // Campos `Cenario.inflacaoAnual` e `Cenario.taxaDepreciacaoAnual` NÃO entram
 // no pipeline — são display-only, consumidos por InflacaoCard/DepreciacaoCard
-// em CenariosPage como contexto educativo.
+// em CenariosPage como contexto educativo. `Cenario.subtipoPassivo` ('veiculo'/
+// 'imovel') ativa réguas extras de banco brasileiro dentro de
+// validarPassivoAltoValor/validarVeiculo/validarImovel — só rebaixa, nunca promove.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {
@@ -26,6 +32,9 @@ import {
   calcImpactoMetaFinanceira,
   calcCustoComJuros,
   validarPassivoAltoValor,
+  validarVeiculo,
+  validarImovel,
+  calcNovoCustoFixoImovel,
   calcScoreSaude,
   calcRiscoPatrimonio,
   compoeVeredito,
@@ -51,6 +60,9 @@ export interface ResultadoCenario {
   score: ScoreSaudeResult
   risco: RiscoPatrimonio
   metaResult: MetaFinanceiraResult | null
+  subtipoPassivo: 'veiculo' | 'imovel' | 'outro' | null
+  subtipoPassivoAprovado: boolean | null
+  subtipoPassivoPct: number
   // Derivados úteis para a UI
   parcelaEfetiva: number
   sobraLazerMensal: number
@@ -128,6 +140,30 @@ export function calcularResultadoCenario(
         })
       : null
 
+  // Réguas de subtipo (veículo/imóvel) — mais específicas que as 3 genéricas
+  // acima, só entram quando o usuário identifica o subtipo do bem.
+  let subtipoPassivoAprovado: boolean | null = null
+  let subtipoPassivoPct = 0
+  if (cenario.tipoCompra === 'passivoAltoValor' && cenario.subtipoPassivo === 'veiculo') {
+    subtipoPassivoPct = perfil.renda > 0 ? parcelaEfetiva / perfil.renda : 0
+    subtipoPassivoAprovado = validarVeiculo(parcelaEfetiva, perfil.renda)
+  } else if (cenario.tipoCompra === 'passivoAltoValor' && cenario.subtipoPassivo === 'imovel') {
+    const novoCustoFixo = calcNovoCustoFixoImovel(
+      totalGastos,
+      cenario.despesaSubstituida,
+      parcelaEfetiva,
+      cenario.manutencaoMensal,
+    )
+    subtipoPassivoPct = perfil.renda > 0 ? novoCustoFixo / perfil.renda : 0
+    subtipoPassivoAprovado = validarImovel({
+      parcela: parcelaEfetiva,
+      renda: perfil.renda,
+      novoCustoFixo,
+      baldeInvestimento: baldeInvestimentoR,
+      baldeLazer: veredito.debug.sobraLazerMensal,
+    })
+  }
+
   const score = calcScoreSaude(
     perfil.renda,
     totalGastos,
@@ -170,6 +206,10 @@ export function calcularResultadoCenario(
     atrasoMetaMeses: metaResult?.atrasoMeses ?? null,
     reservaAlvo,
     patrimonioPosCompra,
+    passivoAprovado: passivoResult?.aprovado ?? null,
+    subtipoPassivo: cenario.subtipoPassivo ?? null,
+    subtipoPassivoAprovado,
+    subtipoPassivoPct,
   })
 
   const vereditoComposto = compoeVeredito(veredito.veredito, risco)
@@ -187,6 +227,9 @@ export function calcularResultadoCenario(
     score,
     risco,
     metaResult,
+    subtipoPassivo: cenario.subtipoPassivo ?? null,
+    subtipoPassivoAprovado,
+    subtipoPassivoPct,
     parcelaEfetiva,
     sobraLazerMensal: veredito.debug.sobraLazerMensal,
     rendimentoMensalEfetivo,
