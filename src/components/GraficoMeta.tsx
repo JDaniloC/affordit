@@ -95,7 +95,7 @@ export default function GraficoMeta({
   const mesSemCompraAtingeMeta = calcMesQueAtingeMeta(semCompra, metaValor)
   const mesComCompraAtingeMeta = calcMesQueAtingeMeta(comCompra, metaValor)
 
-  const tickStyle = { fill: '#64748b', fontSize: 11 }
+  const tickStyle = { fill: '#7A7057', fontSize: 11 }
 
   const xTickFormatter = (v: number) => {
     if (horizonte <= 24) return v % 3 === 0 ? `${v}m` : ''
@@ -118,7 +118,7 @@ export default function GraficoMeta({
             <strong>{fmt(p.value)}</strong>
           </div>
         ))}
-        <div className="chart-tooltip-row" style={{ color: '#f59e0b', fontSize: 11 }}>
+        <div className="chart-tooltip-row" style={{ color: '#B8791F', fontSize: 11 }}>
           <span>Meta:</span>
           <strong>{fmt(metaValor)}</strong>
         </div>
@@ -137,14 +137,14 @@ export default function GraficoMeta({
           </div>
         </div>
         {atrasoMeses !== null && atrasoMeses > 0 && (
-          <div className="grafico-badge" style={{ borderColor: 'rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)' }}>
-            <div className="grafico-badge-num" style={{ color: '#ef4444' }}>+{atrasoMeses}m</div>
+          <div className="grafico-badge" style={{ borderColor: 'rgba(178,59,46,0.3)', background: 'rgba(178,59,46,0.08)' }}>
+            <div className="grafico-badge-num" style={{ color: '#B23B2E' }}>+{atrasoMeses}m</div>
             <div className="grafico-badge-label">de atraso</div>
           </div>
         )}
         {(atrasoMeses === null || atrasoMeses === 0) && mesesSemCompra !== null && (
           <div className="grafico-badge">
-            <div className="grafico-badge-num" style={{ color: '#10b981' }}>0m</div>
+            <div className="grafico-badge-num" style={{ color: '#2E8B4F' }}>0m</div>
             <div className="grafico-badge-label">de atraso</div>
           </div>
         )}
@@ -154,16 +154,16 @@ export default function GraficoMeta({
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="gradMetaSem" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+              <stop offset="5%" stopColor="#2E8B4F" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#2E8B4F" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="gradMetaCom" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.2} />
-              <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+              <stop offset="5%" stopColor="#2E4C6B" stopOpacity={0.2} />
+              <stop offset="95%" stopColor="#2E4C6B" stopOpacity={0} />
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(38,32,23,0.08)" vertical={false} />
 
           <XAxis
             dataKey="mes"
@@ -185,19 +185,19 @@ export default function GraficoMeta({
 
           <Legend
             formatter={(value) => (
-              <span style={{ color: '#94a3b8', fontSize: 12 }}>{value}</span>
+              <span style={{ color: '#7A7057', fontSize: 12 }}>{value}</span>
             )}
           />
 
           {/* Meta reference line */}
           <ReferenceLine
             y={metaValor}
-            stroke="rgba(245,158,11,0.6)"
+            stroke="rgba(184,121,31,0.6)"
             strokeDasharray="4 4"
             label={{
               value: `Meta: ${fmtShort(metaValor)}`,
               position: 'insideTopRight',
-              fill: '#f59e0b',
+              fill: '#B8791F',
               fontSize: 10,
             }}
           />
@@ -206,12 +206,12 @@ export default function GraficoMeta({
           {mesSemCompraAtingeMeta !== null && (
             <ReferenceLine
               x={mesSemCompraAtingeMeta}
-              stroke="rgba(16,185,129,0.4)"
+              stroke="rgba(46,139,79,0.4)"
               strokeDasharray="3 3"
               label={{
                 value: `${mesSemCompraAtingeMeta}m`,
                 position: 'top',
-                fill: '#10b981',
+                fill: '#2E8B4F',
                 fontSize: 10,
               }}
             />
@@ -222,12 +222,12 @@ export default function GraficoMeta({
             mesComCompraAtingeMeta !== mesSemCompraAtingeMeta && (
               <ReferenceLine
                 x={mesComCompraAtingeMeta}
-                stroke="rgba(124,58,237,0.4)"
+                stroke="rgba(46,76,107,0.4)"
                 strokeDasharray="3 3"
                 label={{
                   value: `${mesComCompraAtingeMeta}m`,
                   position: 'top',
-                  fill: '#a78bfa',
+                  fill: '#3E6089',
                   fontSize: 10,
                 }}
               />
@@ -237,21 +237,21 @@ export default function GraficoMeta({
             type="monotone"
             dataKey="semCompra"
             name="Sem comprar"
-            stroke="#10b981"
+            stroke="#2E8B4F"
             strokeWidth={2}
             fill="url(#gradMetaSem)"
             dot={false}
-            activeDot={{ r: 4, fill: '#10b981' }}
+            activeDot={{ r: 4, fill: '#2E8B4F' }}
           />
           <Area
             type="monotone"
             dataKey="comCompra"
             name={`Comprando ${itemNome || 'o item'}`}
-            stroke="#7c3aed"
+            stroke="#2E4C6B"
             strokeWidth={2}
             fill="url(#gradMetaCom)"
             dot={false}
-            activeDot={{ r: 4, fill: '#7c3aed' }}
+            activeDot={{ r: 4, fill: '#2E4C6B' }}
           />
         </AreaChart>
       </ResponsiveContainer>

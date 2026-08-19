@@ -10,20 +10,20 @@ export interface NivelVisual {
 export const NIVEL_VISUAL: Record<NivelSaude, NivelVisual> = {
   boa: {
     label: 'Boa',
-    color: '#10b981',
-    bg: 'rgba(16,185,129,0.07)',
-    border: 'rgba(16,185,129,0.25)',
+    color: '#2E8B4F',
+    bg: 'rgba(46,139,79,0.10)',
+    border: 'rgba(46,139,79,0.3)',
   },
   regular: {
     label: 'Regular',
-    color: '#f59e0b',
-    bg: 'rgba(245,158,11,0.07)',
-    border: 'rgba(245,158,11,0.25)',
+    color: '#B8791F',
+    bg: 'rgba(184,121,31,0.10)',
+    border: 'rgba(184,121,31,0.3)',
   },
   atencao: {
     label: 'Atenção',
-    color: '#ef4444',
-    bg: 'rgba(239,68,68,0.07)',
-    border: 'rgba(239,68,68,0.25)',
+    color: '#B23B2E',
+    bg: 'rgba(178,59,46,0.10)',
+    border: 'rgba(178,59,46,0.3)',
   },
 }

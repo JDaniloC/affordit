@@ -52,6 +52,11 @@ function classeSobra(s: 'ok' | 'atencao' | 'critico'): string {
   return ''
 }
 
+function rotacaoScore(pontuacao: number): number {
+  const v = Math.max(0, Math.min(100, pontuacao))
+  return -90 + (v / 100) * 180
+}
+
 function classeScore(n: NivelSaude): string {
   if (n === 'atencao') return 'chip-score-atencao'
   if (n === 'regular') return 'chip-score-regular'
@@ -158,13 +163,23 @@ export default function Header({ routeAtual, onNavigate, perfil, alertas, mostra
               : undefined
           }
         >
-          <span className="chip-label">Score</span>
-          <strong>
-            {Math.round(perfil.scorePontuacao)}
-            {alertas.scoreRegrediu && (
-              <span className="chip-score-arrow" aria-hidden="true">▼</span>
-            )}
-          </strong>
+          <div className="gauge gauge-mini" aria-hidden="true">
+            <div className="g-arc" />
+            <div className="g-hole" />
+            <div
+              className="g-needle"
+              style={{ transform: `translateX(-50%) rotate(${rotacaoScore(perfil.scorePontuacao)}deg)` }}
+            />
+          </div>
+          <div className="chip-score-body">
+            <span className="chip-label">Score</span>
+            <strong>
+              {Math.round(perfil.scorePontuacao)}
+              {alertas.scoreRegrediu && (
+                <span className="chip-score-arrow" aria-hidden="true">▼</span>
+              )}
+            </strong>
+          </div>
         </button>
       </div>
     </header>

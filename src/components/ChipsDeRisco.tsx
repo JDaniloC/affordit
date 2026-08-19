@@ -6,7 +6,6 @@ type Severidade = 'amarelo' | 'laranja' | 'vermelho'
 interface ChipFormatado {
   texto: string
   severidade: Severidade
-  icone: string
 }
 
 const SEVERIDADE_ORDEM: Record<Severidade, number> = { vermelho: 0, laranja: 1, amarelo: 2 }
@@ -16,27 +15,26 @@ function formatChipRisco(motivo: ChipRisco): ChipFormatado {
     case 'pct_patrimonio': {
       const pct = (motivo.pct * 100).toFixed(0)
       const sev: Severidade = motivo.pct > 0.15 ? 'vermelho' : 'amarelo'
-      return { texto: `Compromete ${pct}% do seu patrimônio`, severidade: sev, icone: sev === 'vermelho' ? '🔴' : '🟡' }
+      return { texto: `Compromete ${pct}% do seu patrimônio`, severidade: sev }
     }
     case 'lazer_com_parcelas':
-      return { texto: 'Lazer com parcelamento ativo', severidade: 'amarelo', icone: '🟡' }
+      return { texto: 'Lazer com parcelamento ativo', severidade: 'amarelo' }
     case 'parcela_consome_lazer': {
       const pct = (motivo.pct * 100).toFixed(0)
-      return { texto: `Parcela consome ${pct}% da sua sobra de lazer`, severidade: 'amarelo', icone: '🟡' }
+      return { texto: `Parcela consome ${pct}% da sua sobra de lazer`, severidade: 'amarelo' }
     }
     case 'reserva_abaixo_alvo':
-      return { texto: 'Reserva de emergência ficaria abaixo do alvo', severidade: 'vermelho', icone: '🔴' }
+      return { texto: 'Reserva de emergência ficaria abaixo do alvo', severidade: 'vermelho' }
     case 'atraso_meta': {
       let sev: Severidade = 'amarelo'
       if (motivo.meses > 12) sev = 'vermelho'
       else if (motivo.meses > 6) sev = 'laranja'
-      const icone = sev === 'vermelho' ? '🔴' : sev === 'laranja' ? '🟠' : '🟡'
       const sufixo = motivo.meses === 1 ? 'mês' : 'meses'
-      return { texto: `Atrasa sua meta em ${motivo.meses} ${sufixo}`, severidade: sev, icone }
+      return { texto: `Atrasa sua meta em ${motivo.meses} ${sufixo}`, severidade: sev }
     }
     case 'dti_alto': {
       const pct = (motivo.pct * 100).toFixed(0)
-      return { texto: `Comprometimento de renda subiria para ${pct}%`, severidade: 'amarelo', icone: '🟡' }
+      return { texto: `Comprometimento de renda subiria para ${pct}%`, severidade: 'amarelo' }
     }
   }
 }
@@ -63,7 +61,7 @@ export default function ChipsDeRisco({ risco }: Props) {
     <div className="chips-de-risco">
       {visiveis.map((c, i) => (
         <div key={i} className={`chip-risco chip-risco-${c.severidade}`}>
-          <span className="chip-risco-icone">{c.icone}</span>
+          <span className={`status-dot status-dot-${c.severidade}`} />
           <span className="chip-risco-texto">{c.texto}</span>
         </div>
       ))}

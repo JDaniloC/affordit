@@ -33,7 +33,7 @@ const fmtShort = (v: number) => {
   return `R$${v.toFixed(0)}`
 }
 
-const tickStyle = { fill: '#64748b', fontSize: 11 }
+const tickStyle = { fill: '#7A7057', fontSize: 11 }
 
 export default function GraficoFila({
   patrimonio,
@@ -180,16 +180,16 @@ export default function GraficoFila({
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="gradFilaSem" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+              <stop offset="5%" stopColor="#2E8B4F" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#2E8B4F" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="gradFilaCom" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+              <stop offset="5%" stopColor="#B8791F" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#B8791F" stopOpacity={0} />
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(38,32,23,0.08)" vertical={false} />
 
           <XAxis
             dataKey="mes"
@@ -210,18 +210,18 @@ export default function GraficoFila({
           <Tooltip content={<CustomTooltip />} />
 
           <Legend
-            formatter={(value) => <span style={{ color: '#94a3b8', fontSize: 12 }}>{value}</span>}
+            formatter={(value) => <span style={{ color: '#7A7057', fontSize: 12 }}>{value}</span>}
           />
 
           {metaValor > 0 && (
             <ReferenceLine
               y={metaValor}
-              stroke="rgba(99,102,241,0.6)"
+              stroke="rgba(46,76,107,0.6)"
               strokeDasharray="4 4"
               label={{
                 value: `${fmtShort(metaValor)} (sua meta)`,
                 position: 'insideTopRight',
-                fill: '#818cf8',
+                fill: '#3E6089',
                 fontSize: 10,
               }}
             />
@@ -230,12 +230,12 @@ export default function GraficoFila({
           {reservaAlvo > 0 && reservaAlvo !== metaValor && (
             <ReferenceLine
               y={reservaAlvo}
-              stroke="rgba(239,68,68,0.4)"
+              stroke="rgba(178,59,46,0.4)"
               strokeDasharray="4 4"
               label={{
                 value: `${fmtShort(reservaAlvo)} (reserva)`,
                 position: 'insideBottomRight',
-                fill: '#f87171',
+                fill: '#B23B2E',
                 fontSize: 10,
               }}
             />
@@ -245,32 +245,32 @@ export default function GraficoFila({
             type="monotone"
             dataKey="semFila"
             name="Sem nenhuma compra"
-            stroke="#10b981"
+            stroke="#2E8B4F"
             strokeWidth={2}
             fill="url(#gradFilaSem)"
             dot={false}
-            activeDot={{ r: 4, fill: '#10b981' }}
+            activeDot={{ r: 4, fill: '#2E8B4F' }}
           />
           <Area
             type="monotone"
             dataKey="comFila"
             name="Com sua fila"
-            stroke="#f59e0b"
+            stroke="#B8791F"
             strokeWidth={2}
             fill="url(#gradFilaCom)"
             dot={false}
-            activeDot={{ r: 4, fill: '#f59e0b' }}
+            activeDot={{ r: 4, fill: '#B8791F' }}
           />
           <Area
             type="monotone"
             dataKey="planoCrescimento"
             name="Patrimônio protegido (estratégia)"
-            stroke="#a78bfa"
+            stroke="#3E6089"
             strokeWidth={2}
             strokeDasharray="6 4"
             fill="none"
             dot={false}
-            activeDot={{ r: 4, fill: '#a78bfa' }}
+            activeDot={{ r: 4, fill: '#3E6089' }}
           />
 
           {comprasMarcadas.map((c) => (
@@ -279,8 +279,8 @@ export default function GraficoFila({
               x={c.mes}
               y={c.valor}
               r={5}
-              fill="#f97316"
-              stroke="#fff"
+              fill="#A8552B"
+              stroke="#262017"
               strokeWidth={1.5}
             />
           ))}

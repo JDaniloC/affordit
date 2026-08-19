@@ -9,23 +9,23 @@ interface Props {
 
 const VERDICT_MAP: Record<string, { titulo: string; sub: string }> = {
   aprovado: {
-    titulo: 'Pode comprar 💪',
+    titulo: 'Pode comprar',
     sub: 'Você seguiu as regras: tem reserva de emergência e dinheiro disponível.',
   },
   juntar: {
-    titulo: 'Ainda não ⚠️',
+    titulo: 'Ainda não',
     sub: 'É possível mais à frente — antes, destrave os pontos abaixo.',
   },
   negado: {
-    titulo: 'Não comprar 🚫',
+    titulo: 'Não comprar',
     sub: 'Mas com disciplina, você chega lá. Veja o plano abaixo.',
   },
 }
 
-const ICONE_MAP: Record<string, string> = {
-  aprovado: '✅',
-  juntar: '⚠️',
-  negado: '🚫',
+const NEEDLE_ROTATION: Record<string, number> = {
+  aprovado: 60,
+  juntar: 0,
+  negado: -60,
 }
 
 export default function VereditoCard({ veredito, risco }: Props) {
@@ -40,11 +40,15 @@ export default function VereditoCard({ veredito, risco }: Props) {
     (veredito.tipo === 'juntar' || veredito.tipo === 'negado') && chipMaisSevero
       ? { titulo: baseUI.titulo, sub: chipMaisSevero.texto }
       : baseUI
-  const icone = ICONE_MAP[veredito.tipo] ?? '💡'
+  const rotacao = NEEDLE_ROTATION[veredito.tipo] ?? 0
 
   return (
     <div id="veredito-principal" className={veredito.tipo}>
-      <div className="veredito-icone">{icone}</div>
+      <div className="gauge gauge-big" role="img" aria-label={`Sinal: ${veredictoUI.titulo}`}>
+        <div className="g-arc" />
+        <div className="g-hole" />
+        <div className="g-needle" style={{ transform: `translateX(-50%) rotate(${rotacao}deg)` }} />
+      </div>
       <div className="veredito-titulo">{veredictoUI.titulo}</div>
       <div className="veredito-subtitulo">{veredictoUI.sub}</div>
       <ChipsDeRisco risco={risco} />

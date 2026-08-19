@@ -9,9 +9,9 @@ interface Props {
   envelopes: Envelope[]
 }
 
-const ENVELOPE_COLORS = ['#7c3aed', '#0ea5e9', '#f59e0b', '#ec4899', '#14b8a6', '#f97316']
-const CUSTO_COLOR = '#ef4444'
-const LAZER_COLOR = '#10b981'
+const ENVELOPE_COLORS = ['#2E4C6B', '#8C6A4E', '#5B7B6F', '#9B5C6B', '#6B7A3F', '#A8552B']
+const CUSTO_COLOR = '#B23B2E'
+const LAZER_COLOR = '#2E8B4F'
 
 const fmtBRL = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })

@@ -9,7 +9,7 @@ interface Props {
 export default function RegraItem({ ok, label, desc }: Props) {
   return (
     <div className={`regra-item ${ok ? 'regra-ok' : 'regra-falhou'}`}>
-      <div className="regra-icone">{ok ? '✅' : '❌'}</div>
+      <span className={`status-dot ${ok ? 'status-dot-verde' : 'status-dot-vermelho'}`} style={{ marginTop: 6 }} />
       <div className="regra-texto">
         <div className="regra-label">{label}</div>
         <div className="regra-desc">{desc}</div>

@@ -70,7 +70,7 @@ export default function ChartPrazoVivo({
         const { principal, secundario } = fmtPrazo(meses)
         return (
           <>
-            <div className="chart-big-number" style={{ color: disponivel ? '#10b981' : '#f59e0b' }}>
+            <div className="chart-big-number" style={{ color: disponivel ? '#2E8B4F' : '#B8791F' }}>
               {principal}
             </div>
             {secundario && (
@@ -88,7 +88,7 @@ export default function ChartPrazoVivo({
         <div className="chart-progress-bar">
           <div
             className="chart-progress-fill"
-            style={{ width: `${progPct}%`, background: '#10b981' }}
+            style={{ width: `${progPct}%`, background: '#2E8B4F' }}
           />
         </div>
         <div className="chart-progress-labels">
@@ -104,17 +104,17 @@ export default function ChartPrazoVivo({
           <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="gradSem" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+                <stop offset="5%" stopColor="#2E4C6B" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#2E4C6B" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="gradCom" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                <stop offset="5%" stopColor="#8C6A4E" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#8C6A4E" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
               dataKey="mes"
-              tick={{ fontSize: 9, fill: '#64748b' }}
+              tick={{ fontSize: 9, fill: '#7A7057' }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `M${v}`}
@@ -141,7 +141,7 @@ export default function ChartPrazoVivo({
               type="monotone"
               dataKey="semCompra"
               name="Sem compra"
-              stroke="#7c3aed"
+              stroke="#2E4C6B"
               strokeWidth={1.5}
               fill="url(#gradSem)"
               dot={false}
@@ -150,7 +150,7 @@ export default function ChartPrazoVivo({
               type="monotone"
               dataKey="comCompra"
               name="Com compra"
-              stroke="#0ea5e9"
+              stroke="#8C6A4E"
               strokeWidth={1.5}
               fill="url(#gradCom)"
               dot={false}

@@ -95,7 +95,7 @@ export default function GraficoPatrimonio({
     )
   }
 
-  const tickStyle = { fill: '#64748b', fontSize: 11 }
+  const tickStyle = { fill: '#7A7057', fontSize: 11 }
 
   return (
     <div className="grafico-card">
@@ -119,16 +119,16 @@ export default function GraficoPatrimonio({
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="gradSem" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+              <stop offset="5%" stopColor="#2E8B4F" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#2E8B4F" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="gradCom" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.2} />
-              <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+              <stop offset="5%" stopColor="#2E4C6B" stopOpacity={0.2} />
+              <stop offset="95%" stopColor="#2E4C6B" stopOpacity={0} />
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(38,32,23,0.08)" vertical={false} />
 
           <XAxis
             dataKey="mes"
@@ -150,7 +150,7 @@ export default function GraficoPatrimonio({
 
           <Legend
             formatter={(value) => (
-              <span style={{ color: '#94a3b8', fontSize: 12 }}>{value}</span>
+              <span style={{ color: '#7A7057', fontSize: 12 }}>{value}</span>
             )}
           />
 
@@ -158,12 +158,12 @@ export default function GraficoPatrimonio({
           {itemValor > 0 && (
             <ReferenceLine
               y={itemValor}
-              stroke="rgba(245,158,11,0.5)"
+              stroke="rgba(184,121,31,0.5)"
               strokeDasharray="4 4"
               label={{
                 value: `${fmtShort(itemValor)} (valor do item)`,
                 position: 'insideTopRight',
-                fill: '#f59e0b',
+                fill: '#B8791F',
                 fontSize: 10,
               }}
             />
@@ -173,12 +173,12 @@ export default function GraficoPatrimonio({
           {reservaAlvo > 0 && reservaAlvo !== itemValor && (
             <ReferenceLine
               y={reservaAlvo}
-              stroke="rgba(99,102,241,0.4)"
+              stroke="rgba(46,76,107,0.4)"
               strokeDasharray="4 4"
               label={{
                 value: `${fmtShort(reservaAlvo)} (reserva)`,
                 position: 'insideTopRight',
-                fill: '#818cf8',
+                fill: '#3E6089',
                 fontSize: 10,
               }}
             />
@@ -188,21 +188,21 @@ export default function GraficoPatrimonio({
             type="monotone"
             dataKey="semCompra"
             name="Sem compra"
-            stroke="#10b981"
+            stroke="#2E8B4F"
             strokeWidth={2}
             fill="url(#gradSem)"
             dot={false}
-            activeDot={{ r: 4, fill: '#10b981' }}
+            activeDot={{ r: 4, fill: '#2E8B4F' }}
           />
           <Area
             type="monotone"
             dataKey="comCompra"
             name="Com compra"
-            stroke="#7c3aed"
+            stroke="#2E4C6B"
             strokeWidth={2}
             fill="url(#gradCom)"
             dot={false}
-            activeDot={{ r: 4, fill: '#7c3aed' }}
+            activeDot={{ r: 4, fill: '#2E4C6B' }}
           />
         </AreaChart>
       </ResponsiveContainer>
